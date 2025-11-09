@@ -1,0 +1,53 @@
+{
+  "name": "magic-words-api",
+  "version": "1.0.0",
+  "description": "AI Media Generation API - Generate images, music, and videos via Google Gemini, AI Music API, and fal.ai",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "main": "netlify/functions/index.ts",
+  "scripts": {
+    "dev": "netlify dev",
+    "build": "tsc && netlify build",
+    "build:functions": "tsc --project tsconfig.functions.json",
+    "build:types": "tsc --emitDeclarationOnly",
+    "type-check": "tsc --noEmit",
+    "lint": "eslint . --ext .ts,.tsx",
+    "lint:fix": "eslint . --ext .ts,.tsx --fix",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:contract": "vitest run tests/contract",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:debug": "playwright test --debug",
+    "clean": "rm -rf dist/ .netlify/ coverage/",
+    "prebuild": "npm run type-check"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.15.0",
+    "@netlify/blobs": "^8.1.0",
+    "@netlify/functions": "^2.4.1",
+    "node-fetch": "^3.3.2",
+    "uuid": "^9.0.1",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.1",
+    "@types/node": "^20.10.6",
+    "@types/uuid": "^11.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.17.0",
+    "@typescript-eslint/parser": "^6.17.0",
+    "@vitest/coverage-v8": "^1.1.3",
+    "eslint": "^8.56.0",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "^3.1.1",
+    "typescript": "^5.3.3",
+    "vitest": "^1.1.3"
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+.netlify/
+coverage/
+*.min.js
+.env
+.env.local
+.env.*.local

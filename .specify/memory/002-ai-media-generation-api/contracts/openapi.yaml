@@ -1,0 +1,621 @@
+openapi: 3.0.3
+info:
+  title: AI Media Generation API
+  description: |
+    Serverless API for generating images, music, and videos using AI.
+    Deployed on Netlify Functions for Unity game AI bots.
+
+    - Image generation: Synchronous (Google Gemini)
+    - Music generation: Asynchronous (AI Music API)
+    - Video generation: Asynchronous (fal.ai)
+  version: 1.0.0
+  contact:
+    name: API Support
+    url: https://github.com/YourOrg/MagicWordsAPI
+  license:
+    name: MIT
+
+servers:
+  - url: https://your-site.netlify.app/api
+    description: Production server
+  - url: http://localhost:8888/api
+    description: Local development (Netlify Dev)
+
+tags:
+  - name: Image
+    description: Synchronous image generation
+  - name: Music
+    description: Asynchronous music generation
+  - name: Video
+    description: Asynchronous video generation
+  - name: Health
+    description: System health and monitoring
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health check endpoint
+      description: Returns the health status of the API and external services
+      operationId: getHealth
+      responses:
+        '200':
+          description: Health status retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheckResponse'
+              example:
+                status: healthy
+                services:
+                  gemini: { status: ok, latency: 120 }
+                  aiMusic: { status: ok, latency: 250 }
+                  falAi: { status: ok, latency: 180 }
+                timestamp: '2025-11-08T10:00:00Z'
+
+  /generate-image:
+    post:
+      tags: [Image]
+      summary: Generate an image from a text prompt
+      description: |
+        Synchronously generates an image using Google Gemini API.
+        Returns base64-encoded image data in the response.
+      operationId: generateImage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImageGenerationRequest'
+            example:
+              prompt: "a magical forest with glowing mushrooms"
+      responses:
+        '200':
+          description: Image generated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageGenerationResponse'
+              example:
+                success: true
+                image: "data:image/png;base64,iVBORw0KGgoAAAANS..."
+                mimeType: "image/png"
+                generatedAt: "2025-11-08T10:00:05Z"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /generate-music:
+    post:
+      tags: [Music]
+      summary: Create a music generation job
+      description: |
+        Initiates an asynchronous music generation job.
+        Returns a job ID that can be used to poll for status.
+      operationId: generateMusic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MusicGenerationRequest'
+            example:
+              mood: "epic"
+              style: "orchestral"
+              duration: 60
+              model: "suno"
+              instrumental: false
+      responses:
+        '202':
+          description: Job created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobCreatedResponse'
+              example:
+                success: true
+                jobId: "550e8400-e29b-41d4-a716-446655440000"
+                statusUrl: "/api/generate-music/status/550e8400-e29b-41d4-a716-446655440000"
+                estimatedTime: "60-120 seconds"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /generate-music/status/{jobId}:
+    get:
+      tags: [Music]
+      summary: Get music generation job status
+      description: Poll for the status of a music generation job
+      operationId: getMusicJobStatus
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+      responses:
+        '200':
+          description: Job status retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobStatusResponse'
+              examples:
+                processing:
+                  summary: Job in progress
+                  value:
+                    jobId: "550e8400-e29b-41d4-a716-446655440000"
+                    status: "processing"
+                    progress: 45
+                    message: "Generating music..."
+                completed:
+                  summary: Job completed
+                  value:
+                    jobId: "550e8400-e29b-41d4-a716-446655440000"
+                    status: "completed"
+                    progress: 100
+                    result:
+                      type: "music"
+                      url: "https://cdn.example.com/music/abc123.mp3"
+                      duration: 60
+                      format: "mp3"
+                      sizeBytes: 2048000
+        '404':
+          $ref: '#/components/responses/JobNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /generate-video:
+    post:
+      tags: [Video]
+      summary: Create a video generation job
+      description: |
+        Initiates an asynchronous video generation job.
+        Optionally supports webhook callbacks for completion notifications.
+      operationId: generateVideo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VideoGenerationRequest'
+            example:
+              prompt: "a dragon flying over mountains at sunset"
+              duration: 5
+              webhookUrl: "https://your-game.com/webhooks/video-complete"
+      responses:
+        '202':
+          description: Job created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobCreatedResponse'
+              example:
+                success: true
+                jobId: "660f9511-f39c-52e5-b827-557766551111"
+                statusUrl: "/api/generate-video/status/660f9511-f39c-52e5-b827-557766551111"
+                estimatedTime: "120-300 seconds"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /generate-video/status/{jobId}:
+    get:
+      tags: [Video]
+      summary: Get video generation job status
+      description: Poll for the status of a video generation job
+      operationId: getVideoJobStatus
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+      responses:
+        '200':
+          description: Job status retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobStatusResponse'
+              examples:
+                processing:
+                  summary: Job in progress
+                  value:
+                    jobId: "660f9511-f39c-52e5-b827-557766551111"
+                    status: "processing"
+                    progress: 30
+                    message: "Rendering video frames..."
+                completed:
+                  summary: Job completed
+                  value:
+                    jobId: "660f9511-f39c-52e5-b827-557766551111"
+                    status: "completed"
+                    progress: 100
+                    result:
+                      type: "video"
+                      url: "https://cdn.example.com/video/xyz789.mp4"
+                      duration: 5
+                      format: "mp4"
+                      resolution: "1024x576"
+                      sizeBytes: 5242880
+        '404':
+          $ref: '#/components/responses/JobNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  parameters:
+    JobId:
+      name: jobId
+      in: path
+      required: true
+      description: UUID v4 job identifier
+      schema:
+        type: string
+        format: uuid
+        pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+      example: "550e8400-e29b-41d4-a716-446655440000"
+
+  schemas:
+    # --- Request Schemas ---
+
+    ImageGenerationRequest:
+      type: object
+      required: [prompt]
+      properties:
+        prompt:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: Text description of the image to generate
+          example: "a magical forest with glowing mushrooms"
+
+    MusicGenerationRequest:
+      type: object
+      properties:
+        prompt:
+          type: string
+          maxLength: 1000
+          description: Optional text description for music generation
+        mood:
+          type: string
+          maxLength: 100
+          description: Mood descriptor (e.g., epic, calm, energetic)
+          example: "epic"
+        style:
+          type: string
+          maxLength: 100
+          description: Music style (e.g., orchestral, electronic, rock)
+          example: "orchestral"
+        duration:
+          type: integer
+          minimum: 10
+          maximum: 300
+          description: Duration in seconds
+          default: 30
+          example: 60
+        lyrics:
+          type: string
+          maxLength: 5000
+          description: Optional lyrics for vocal tracks
+        model:
+          type: string
+          enum: [suno, producer, nuro]
+          default: suno
+          description: AI model to use for generation
+        instrumental:
+          type: boolean
+          default: false
+          description: Generate instrumental (true) or vocal (false) track
+
+    VideoGenerationRequest:
+      type: object
+      required: [prompt]
+      properties:
+        prompt:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: Text description of the video to generate
+          example: "a dragon flying over mountains at sunset"
+        duration:
+          type: integer
+          minimum: 1
+          maximum: 60
+          default: 5
+          description: Video duration in seconds
+        webhookUrl:
+          type: string
+          format: uri
+          description: Optional URL to receive completion notification
+          example: "https://your-game.com/webhooks/video-complete"
+
+    # --- Response Schemas ---
+
+    ImageGenerationResponse:
+      type: object
+      required: [success, image, mimeType, generatedAt]
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        image:
+          type: string
+          description: Base64-encoded image with data URL prefix
+          example: "data:image/png;base64,iVBORw0KGgoAAAANS..."
+        mimeType:
+          type: string
+          enum: [image/png, image/jpeg, image/webp]
+          example: "image/png"
+        generatedAt:
+          type: string
+          format: date-time
+          description: ISO 8601 timestamp of generation
+          example: "2025-11-08T10:00:05Z"
+
+    JobCreatedResponse:
+      type: object
+      required: [success, jobId, statusUrl, estimatedTime]
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        jobId:
+          type: string
+          format: uuid
+          description: Unique job identifier
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        statusUrl:
+          type: string
+          description: URL to poll for job status
+          example: "/api/generate-music/status/550e8400-e29b-41d4-a716-446655440000"
+        estimatedTime:
+          type: string
+          description: Human-readable estimated completion time
+          example: "60-120 seconds"
+
+    JobStatusResponse:
+      type: object
+      required: [jobId, status, progress]
+      properties:
+        jobId:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        status:
+          type: string
+          enum: [pending, processing, completed, failed]
+          description: Current job status
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Completion percentage
+        message:
+          type: string
+          description: Optional human-readable status message
+          example: "Generating music..."
+        result:
+          $ref: '#/components/schemas/GenerationResult'
+        error:
+          $ref: '#/components/schemas/ErrorDetails'
+
+    GenerationResult:
+      oneOf:
+        - $ref: '#/components/schemas/MusicResult'
+        - $ref: '#/components/schemas/VideoResult'
+      discriminator:
+        propertyName: type
+
+    MusicResult:
+      type: object
+      required: [type, url, duration, format]
+      properties:
+        type:
+          type: string
+          enum: [music]
+        url:
+          type: string
+          format: uri
+          description: CDN URL to download music file
+          example: "https://cdn.example.com/music/abc123.mp3"
+        duration:
+          type: number
+          description: Actual duration in seconds
+          example: 60
+        format:
+          type: string
+          enum: [mp3, wav, aac]
+          example: "mp3"
+        sizeBytes:
+          type: integer
+          description: File size in bytes
+          example: 2048000
+
+    VideoResult:
+      type: object
+      required: [type, url, duration, format, resolution]
+      properties:
+        type:
+          type: string
+          enum: [video]
+        url:
+          type: string
+          format: uri
+          description: CDN URL to download video file
+          example: "https://cdn.example.com/video/xyz789.mp4"
+        duration:
+          type: number
+          description: Actual duration in seconds
+          example: 5
+        format:
+          type: string
+          enum: [mp4, webm, mov]
+          example: "mp4"
+        resolution:
+          type: string
+          description: Video resolution
+          example: "1024x576"
+        sizeBytes:
+          type: integer
+          description: File size in bytes
+          example: 5242880
+
+    HealthCheckResponse:
+      type: object
+      required: [status, services, timestamp]
+      properties:
+        status:
+          type: string
+          enum: [healthy, degraded, unhealthy]
+          description: Overall system health
+        services:
+          type: object
+          required: [gemini, aiMusic, falAi]
+          properties:
+            gemini:
+              $ref: '#/components/schemas/ServiceHealth'
+            aiMusic:
+              $ref: '#/components/schemas/ServiceHealth'
+            falAi:
+              $ref: '#/components/schemas/ServiceHealth'
+        timestamp:
+          type: string
+          format: date-time
+          example: "2025-11-08T10:00:00Z"
+
+    ServiceHealth:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok, error, unknown]
+        latency:
+          type: integer
+          description: Response time in milliseconds
+          example: 120
+        lastChecked:
+          type: string
+          format: date-time
+        error:
+          type: string
+          description: Error message if status is error
+
+    ErrorResponse:
+      type: object
+      required: [success, error]
+      properties:
+        success:
+          type: boolean
+          enum: [false]
+        error:
+          $ref: '#/components/schemas/ErrorDetails'
+
+    ErrorDetails:
+      type: object
+      required: [code, message, timestamp]
+      properties:
+        code:
+          type: string
+          enum:
+            - INVALID_PROMPT
+            - INVALID_PARAMETERS
+            - PROMPT_TOO_LONG
+            - UNAUTHORIZED
+            - CONTENT_POLICY_VIOLATION
+            - RATE_LIMIT_EXCEEDED
+            - API_ERROR
+            - SERVICE_UNAVAILABLE
+            - TIMEOUT
+            - INTERNAL_ERROR
+            - JOB_NOT_FOUND
+            - STORAGE_ERROR
+          description: Machine-readable error code
+        message:
+          type: string
+          description: Human-readable error message
+          example: "The prompt exceeds the maximum allowed length of 1000 characters"
+        details:
+          type: object
+          additionalProperties: true
+          description: Optional additional error context
+        timestamp:
+          type: string
+          format: date-time
+          example: "2025-11-08T10:00:00Z"
+        retryable:
+          type: boolean
+          description: Whether the client should retry the request
+        retryAfter:
+          type: integer
+          description: Seconds to wait before retrying (for rate limits)
+
+  responses:
+    BadRequest:
+      description: Invalid request parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              code: "INVALID_PROMPT"
+              message: "Prompt is required and must be between 1-1000 characters"
+              timestamp: "2025-11-08T10:00:00Z"
+              retryable: false
+
+    JobNotFound:
+      description: Job ID not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              code: "JOB_NOT_FOUND"
+              message: "No job found with ID 550e8400-e29b-41d4-a716-446655440000"
+              timestamp: "2025-11-08T10:00:00Z"
+              retryable: false
+
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              code: "INTERNAL_ERROR"
+              message: "An unexpected error occurred while processing your request"
+              timestamp: "2025-11-08T10:00:00Z"
+              retryable: true
+
+    ServiceUnavailable:
+      description: External service unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              code: "SERVICE_UNAVAILABLE"
+              message: "The image generation service is temporarily unavailable"
+              timestamp: "2025-11-08T10:00:00Z"
+              retryable: true
+              retryAfter: 60
+
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: |
+        Optional API key for rate limiting and usage tracking.
+        Currently not enforced but reserved for future authentication.
+
+security:
+  - {} # No security required (public API)
+  # - ApiKeyAuth: [] # Uncomment to require API key

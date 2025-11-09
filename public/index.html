@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI Media Generation Testing UI - Generate images, music, and videos using AI APIs">
+    <title>AI Media Generation - Testing UI</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>AI Media Generation API</h1>
+            <p class="subtitle">Test image, music, and video generation capabilities</p>
+        </header>
+
+        <main>
+            <!-- Tab Navigation -->
+            <nav class="tabs" role="tablist">
+                <button
+                    id="tab-image"
+                    class="tab-button active"
+                    role="tab"
+                    aria-selected="true"
+                    aria-controls="panel-image"
+                    data-tab="image">
+                    Image Generation
+                </button>
+                <button
+                    id="tab-music"
+                    class="tab-button"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="panel-music"
+                    data-tab="music">
+                    Music Generation
+                </button>
+                <button
+                    id="tab-video"
+                    class="tab-button"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="panel-video"
+                    data-tab="video">
+                    Video Generation
+                </button>
+            </nav>
+
+            <!-- Image Generation Tab -->
+            <section
+                id="panel-image"
+                class="tab-panel active"
+                role="tabpanel"
+                aria-labelledby="tab-image">
+                <h2>Generate Image</h2>
+                <form id="form-image" class="generation-form">
+                    <div class="form-group">
+                        <label for="image-prompt">Prompt *</label>
+                        <textarea
+                            id="image-prompt"
+                            name="prompt"
+                            rows="4"
+                            placeholder="Describe the image you want to generate..."
+                            required
+                            aria-required="true"></textarea>
+                        <small class="form-hint">Describe your desired image in detail</small>
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        <span class="btn-text">Generate Image</span>
+                        <span class="spinner" hidden aria-hidden="true"></span>
+                    </button>
+                </form>
+
+                <div id="image-error" class="error-message" role="alert" hidden></div>
+
+                <div id="image-result" class="result-area" hidden>
+                    <h3>Generated Image</h3>
+                    <div class="image-container">
+                        <img id="image-display" alt="Generated image" />
+                    </div>
+                    <div class="result-actions">
+                        <button id="image-download" class="btn-secondary">Download Image</button>
+                    </div>
+                </div>
+
+                <div id="image-loading" class="loading-container" hidden>
+                    <div class="loading-spinner"></div>
+                    <p class="loading-text">Generating your image...</p>
+                </div>
+            </section>
+
+            <!-- Music Generation Tab -->
+            <section
+                id="panel-music"
+                class="tab-panel"
+                role="tabpanel"
+                aria-labelledby="tab-music"
+                hidden>
+                <h2>Generate Music</h2>
+                <form id="form-music" class="generation-form">
+                    <div class="form-group">
+                        <label for="music-mood">Mood</label>
+                        <input
+                            type="text"
+                            id="music-mood"
+                            name="mood"
+                            placeholder="e.g., happy, sad, energetic, calm"
+                            aria-describedby="music-mood-hint" />
+                        <small id="music-mood-hint" class="form-hint">Optional: Describe the mood or feeling</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="music-style">Style</label>
+                        <input
+                            type="text"
+                            id="music-style"
+                            name="style"
+                            placeholder="e.g., jazz, rock, classical, electronic"
+                            aria-describedby="music-style-hint" />
+                        <small id="music-style-hint" class="form-hint">Optional: Specify music genre or style</small>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="music-duration">Duration (seconds) *</label>
+                            <input
+                                type="number"
+                                id="music-duration"
+                                name="duration"
+                                min="10"
+                                max="180"
+                                value="30"
+                                required
+                                aria-required="true" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="music-model">Model</label>
+                            <select id="music-model" name="model">
+                                <option value="suno">Suno</option>
+                                <option value="producer">Producer</option>
+                                <option value="nuro">Nuro</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="music-lyrics">Lyrics</label>
+                        <textarea
+                            id="music-lyrics"
+                            name="lyrics"
+                            rows="4"
+                            placeholder="Enter lyrics or leave empty for instrumental"
+                            aria-describedby="music-lyrics-hint"></textarea>
+                        <small id="music-lyrics-hint" class="form-hint">Optional: Provide lyrics for the music</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input
+                                type="checkbox"
+                                id="music-instrumental"
+                                name="instrumental" />
+                            <span>Instrumental (no vocals)</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        <span class="btn-text">Generate Music</span>
+                        <span class="spinner" hidden aria-hidden="true"></span>
+                    </button>
+                </form>
+
+                <div id="music-error" class="error-message" role="alert" hidden></div>
+
+                <div id="music-result" class="result-area" hidden>
+                    <h3>Generated Music</h3>
+                    <div class="audio-container">
+                        <audio id="audio-player" controls>
+                            <source id="audio-source" type="audio/mpeg">
+                            Your browser does not support the audio element.
+                        </audio>
+                    </div>
+                    <div class="result-info">
+                        <p><strong>Status:</strong> <span id="music-status">Completed</span></p>
+                        <p><strong>Job ID:</strong> <span id="music-job-id"></span></p>
+                    </div>
+                    <div class="result-actions">
+                        <button id="music-download" class="btn-secondary">Download Music</button>
+                    </div>
+                </div>
+
+                <div id="music-loading" class="loading-container" hidden>
+                    <div class="loading-spinner"></div>
+                    <p class="loading-text">Generating your music...</p>
+                    <p class="loading-subtext">This may take up to 2 minutes</p>
+                    <div class="progress-bar">
+                        <div id="music-progress" class="progress-fill"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Video Generation Tab -->
+            <section
+                id="panel-video"
+                class="tab-panel"
+                role="tabpanel"
+                aria-labelledby="tab-video"
+                hidden>
+                <h2>Generate Video</h2>
+                <form id="form-video" class="generation-form">
+                    <div class="form-group">
+                        <label for="video-prompt">Prompt *</label>
+                        <textarea
+                            id="video-prompt"
+                            name="prompt"
+                            rows="4"
+                            placeholder="Describe the video you want to generate..."
+                            required
+                            aria-required="true"></textarea>
+                        <small class="form-hint">Describe your desired video in detail</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="video-duration">Duration (seconds)</label>
+                        <input
+                            type="number"
+                            id="video-duration"
+                            name="duration"
+                            min="3"
+                            max="10"
+                            value="5"
+                            aria-describedby="video-duration-hint" />
+                        <small id="video-duration-hint" class="form-hint">Video length (3-10 seconds)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="video-webhook">Webhook URL</label>
+                        <input
+                            type="url"
+                            id="video-webhook"
+                            name="webhookUrl"
+                            placeholder="https://your-webhook-endpoint.com/callback"
+                            aria-describedby="video-webhook-hint" />
+                        <small id="video-webhook-hint" class="form-hint">Optional: Receive notification when video is ready</small>
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        <span class="btn-text">Generate Video</span>
+                        <span class="spinner" hidden aria-hidden="true"></span>
+                    </button>
+                </form>
+
+                <div id="video-error" class="error-message" role="alert" hidden></div>
+
+                <div id="video-result" class="result-area" hidden>
+                    <h3>Generated Video</h3>
+                    <div class="video-container">
+                        <video id="video-player" controls>
+                            <source id="video-source" type="video/mp4">
+                            Your browser does not support the video element.
+                        </video>
+                    </div>
+                    <div class="result-info">
+                        <p><strong>Status:</strong> <span id="video-status">Completed</span></p>
+                        <p><strong>Job ID:</strong> <span id="video-job-id"></span></p>
+                    </div>
+                    <div class="result-actions">
+                        <button id="video-download" class="btn-secondary">Download Video</button>
+                    </div>
+                </div>
+
+                <div id="video-loading" class="loading-container" hidden>
+                    <div class="loading-spinner"></div>
+                    <p class="loading-text">Generating your video...</p>
+                    <p class="loading-subtext">This may take several minutes</p>
+                    <div class="progress-bar">
+                        <div id="video-progress" class="progress-fill"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>AI Media Generation API Testing Interface</p>
+            <p class="footer-note">For development and testing purposes only</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

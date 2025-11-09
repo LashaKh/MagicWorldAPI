@@ -1,0 +1,161 @@
+# Netlify Configuration for AI Media Generation API
+# Branch: 002-ai-media-generation-api
+# Reference: https://docs.netlify.com/configure-builds/manage-deployments/
+
+[build]
+  # Build command to run before deployment
+  command = "npm run build"
+  # Directory to publish (static files)
+  publish = "public"
+  # Environment variables for build
+  environment = { NODE_ENV = "production" }
+
+[functions]
+  # Functions directory
+  directory = "netlify/functions"
+  # Functions runtime
+  node_bundler = "esbuild"
+
+# Individual function configurations
+[functions."generate-image"]
+  # Timeout for synchronous execution (max 30s for sync, 15min for background)
+  # Image generation target: <10s
+  timeout = 30
+  # Memory allocation (128MB to 3GB)
+  memory = 512
+
+[functions."generate-music"]
+  # Quick response for job creation (<2s target)
+  timeout = 10
+  memory = 256
+
+[functions."generate-music-status"]
+  # Status check should be fast (<500ms target)
+  timeout = 10
+  memory = 256
+
+[functions."generate-video"]
+  # Quick response for job creation (<2s target)
+  timeout = 10
+  memory = 256
+
+[functions."generate-video-status"]
+  # Status check should be fast (<500ms target)
+  timeout = 10
+  memory = 256
+
+[functions."health"]
+  # Health check should be very fast
+  timeout = 5
+  memory = 128
+
+# CORS Configuration via Netlify Headers
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    # Allow all origins (public API) or customize for security
+    Access-Control-Allow-Origin = "*"
+    # Allow standard HTTP methods for media generation
+    Access-Control-Allow-Methods = "GET, POST, PUT, DELETE, OPTIONS"
+    # Allow custom headers and content-type
+    Access-Control-Allow-Headers = "Content-Type, Authorization, X-Requested-With"
+    # Allow credentials if needed (set to false for public API with *)
+    Access-Control-Allow-Credentials = "false"
+    # Cache preflight requests for 5 minutes
+    Access-Control-Max-Age = "300"
+    # Expose custom headers for job ID and status
+    Access-Control-Expose-Headers = "X-Job-ID, X-Job-Status, Content-Type"
+
+# Environment variables configuration
+# Note: Sensitive variables should be set in Netlify UI or .env.local during development
+# Reference: https://docs.netlify.com/configure-builds/environment-variables/
+
+# Development branch configuration (optional)
+[context.dev]
+  command = "npm run build:dev"
+  environment = { NODE_ENV = "development" }
+
+# Deploy preview configuration
+[context.deploy-preview]
+  command = "npm run build"
+  environment = { NODE_ENV = "staging" }
+
+# Production configuration
+[context.production]
+  command = "npm run build"
+  environment = { NODE_ENV = "production" }
+
+# Redirects for API routes (ensure functions are called)
+# Netlify Functions automatically handle /api/* routes, but explicit rules can help
+
+[[redirects]]
+  from = "/api/health"
+  to = "/.netlify/functions/health"
+  status = 200
+  force = false
+
+[[redirects]]
+  from = "/api/generate-image"
+  to = "/.netlify/functions/generate-image"
+  status = 200
+  force = false
+
+[[redirects]]
+  from = "/api/generate-music"
+  to = "/.netlify/functions/generate-music"
+  status = 200
+  force = false
+
+[[redirects]]
+  from = "/api/generate-music/status/:jobId"
+  to = "/.netlify/functions/generate-music-status"
+  status = 200
+  force = false
+
+[[redirects]]
+  from = "/api/generate-video"
+  to = "/.netlify/functions/generate-video"
+  status = 200
+  force = false
+
+[[redirects]]
+  from = "/api/generate-video/status/:jobId"
+  to = "/.netlify/functions/generate-video-status"
+  status = 200
+  force = false
+
+# SPA catch-all redirect (must be LAST to allow API routes to match first)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Static asset caching for public directory
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/styles/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/scripts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Security headers
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    X-XSS-Protection = "1; mode=block"
+    Referrer-Policy = "strict-origin-when-cross-origin"
