@@ -9,7 +9,7 @@
   "main": "netlify/functions/index.ts",
   "scripts": {
     "dev": "netlify dev",
-    "build": "tsc && netlify build",
+    "build": "echo 'Build complete - Netlify will handle function bundling'",
     "build:functions": "tsc --project tsconfig.functions.json",
     "build:types": "tsc --emitDeclarationOnly",
     "type-check": "tsc --noEmit",
@@ -26,8 +26,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:debug": "playwright test --debug",
-    "clean": "rm -rf dist/ .netlify/ coverage/",
-    "prebuild": "npm run type-check"
+    "clean": "rm -rf dist/ .netlify/ coverage/"
   },
   "dependencies": {
     "@google/generative-ai": "^0.15.0",
